@@ -35,7 +35,7 @@ downloadable Windows wallet and a simple 2010-bitcoin.org-style website.
 |---|---|
 | Name / ticker | Newcoin / NWC |
 | Executables | `newcoind`, `newcoin-qt`, `newcoin-cli`, `newcoin-wallet`, `newcoin-tx`, `newcoin-util` |
-| Data directory (Windows) | `%APPDATA%\Newcoin` |
+| Data directory (Windows) | `%LOCALAPPDATA%\Newcoin` |
 | Config file | `newcoin.conf` |
 | Units | NWC, mNWC, µNWC, sat |
 | URI scheme | `newcoin:` |
@@ -69,10 +69,10 @@ Out of scope: non-English translations (left as upstream; may show "Bitcoin").
 | `nMinimumChainWork`, `defaultAssumeValid` | 0 / null |
 
 Other chains:
-- **regtest**: new magic bytes, port 19744, bech32 HRP `rnwc`; otherwise upstream
-  values (keeps upstream functional tests valid).
-- **testnet3 / testnet4 / signet**: new magic bytes and ports, seeds removed, so
-  they can never connect to Bitcoin networks. Not supported for users.
+- **regtest**: fully upstream (magic, port, HRP `bcrt`, 50-coin subsidy) so the
+  upstream functional test suite stays valid. Local-only, so no clash risk.
+- **testnet3 / testnet4**: new magic bytes, seeds removed. **signet**: seeds
+  removed. Ports unchanged. Not supported for users.
 
 ## 5. Emission
 
@@ -107,8 +107,8 @@ class InternalMiner {
 - Default threads: 1. Max: number of logical CPUs.
 
 RPC (in `src/rpc/mining.cpp`):
-- `setgenerate <true|false> [threads] [address]` (`address` is required when
-  starting from `newcoind` with no wallet).
+- `setgenerate <true|false> [threads] [address]` (`address` always required
+  when starting; the GUI fills it from the wallet).
 - `getgenerate` returns running/threads/hashrate.
 
 GUI (`src/qt`):
@@ -163,5 +163,5 @@ Manual acceptance:
 
 ## 11. Open questions
 
-- GitHub account/org and repo name for publishing.
+- ~~GitHub repo~~ decided: `anfastech/bitcoin2`.
 - Public IP/VPS for the first always-on node (needed for others to connect).
