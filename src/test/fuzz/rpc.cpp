@@ -73,7 +73,9 @@ const std::vector<std::string> RPC_COMMANDS_NOT_SAFE_FOR_FUZZING{
     "enumeratesigners",
     "echoipc",              // avoid assertion failure (Assertion `"EnsureAnyNodeContext(request.context).init" && check' failed.)
     "exportasmap",          // avoid writing to disk
+    "getgenerate",          // starts background threads
     "generatetoaddress",    // avoid prohibitively slow execution (when `num_blocks` is large)
+    "setgenerate",          // starts background threads
     "generatetodescriptor", // avoid prohibitively slow execution (when `nblocks` is large)
     "gettxoutproof",        // avoid prohibitively slow execution
     "importmempool",        // avoid reading from disk

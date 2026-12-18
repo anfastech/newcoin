@@ -25,7 +25,9 @@
 #include <net.h>
 #include <netbase.h>
 #include <node/blockstorage.h>
+#include <common/system.h>
 #include <node/context.h>
+#include <node/internal_miner.h>
 #include <node/miner.h>
 #include <node/mining_args.h>
 #include <node/mining_types.h>
@@ -1177,6 +1179,84 @@ static RPCMethod submitheader()
     };
 }
 
+static node::InternalMiner& EnsureInternalMiner(NodeContext& node)
+{
+    static Mutex s_create_mutex;
+    LOCK(s_create_mutex);
+    if (!node.internal_miner) {
+        node.internal_miner = std::make_unique<node::InternalMiner>(EnsureChainman(node), EnsureMining(node));
+    }
+    return *node.internal_miner;
+}
+
+static RPCMethod setgenerate()
+{
+    return RPCMethod{"setgenerate",
+        "Start or stop the built-in CPU miner.",
+        {
+            {"generate", RPCArg::Type::BOOL, RPCArg::Optional::NO, "true to start mining, false to stop."},
+            {"threads", RPCArg::Type::NUM, RPCArg::Default{1}, "Number of CPU threads (1 to the number of CPU cores)."},
+            {"address", RPCArg::Type::STR, RPCArg::Optional::OMITTED, "Address that receives mined coins. Required when generate is true."},
+        },
+        RPCResult{RPCResult::Type::NONE, "", ""},
+        RPCExamples{
+            HelpExampleCli("setgenerate", "true 2 \"myaddress\"")
+            + HelpExampleCli("setgenerate", "false")
+        },
+        [](const RPCMethod& self, const JSONRPCRequest& request) -> UniValue
+{
+    NodeContext& node = EnsureAnyNodeContext(request.context);
+    node::InternalMiner& miner = EnsureInternalMiner(node);
+    if (!request.params[0].get_bool()) {
+        miner.Stop();
+        return UniValue::VNULL;
+    }
+    const int max_threads{std::max(1, GetNumCores())};
+    const int threads{request.params[1].isNull() ? 1 : request.params[1].getInt<int>()};
+    if (threads < 1 || threads > max_threads) {
+        throw JSONRPCError(RPC_INVALID_PARAMETER, strprintf("threads must be between 1 and %d", max_threads));
+    }
+    if (request.params[2].isNull()) {
+        throw JSONRPCError(RPC_INVALID_PARAMETER, "address is required when generate is true");
+    }
+    const CTxDestination destination{DecodeDestination(request.params[2].get_str())};
+    if (!IsValidDestination(destination)) {
+        throw JSONRPCError(RPC_INVALID_ADDRESS_OR_KEY, "Error: Invalid address");
+    }
+    miner.Start(threads, GetScriptForDestination(destination));
+    return UniValue::VNULL;
+},
+    };
+}
+
+static RPCMethod getgenerate()
+{
+    return RPCMethod{"getgenerate",
+        "Return the state of the built-in CPU miner.",
+        {},
+        RPCResult{
+            RPCResult::Type::OBJ, "", "",
+            {
+                {RPCResult::Type::BOOL, "generate", "whether the miner is running"},
+                {RPCResult::Type::NUM, "threads", "number of mining threads"},
+                {RPCResult::Type::NUM, "hashespersec", "average hash rate since start"},
+                {RPCResult::Type::NUM, "blocks_found", "blocks mined since start"},
+            }},
+        RPCExamples{HelpExampleCli("getgenerate", "")},
+        [](const RPCMethod& self, const JSONRPCRequest& request) -> UniValue
+{
+    NodeContext& node = EnsureAnyNodeContext(request.context);
+    node::InternalMiner& miner = EnsureInternalMiner(node);
+    UniValue obj(UniValue::VOBJ);
+    obj.pushKV("generate", miner.IsRunning());
+    obj.pushKV("threads", miner.Threads());
+    obj.pushKV("hashespersec", miner.HashesPerSecond());
+    obj.pushKV("blocks_found", miner.BlocksFound());
+    return obj;
+},
+    };
+}
+
 void RegisterMiningRPCCommands(CRPCTable& t)
 {
     static const CRPCCommand commands[]{
@@ -1192,6 +1272,8 @@ void RegisterMiningRPCCommands(CRPCTable& t)
         {"hidden", &generatetodescriptor},
         {"hidden", &generateblock},
         {"hidden", &generate},
+        {"generating", &setgenerate},
+        {"generating", &getgenerate},
     };
     for (const auto& c : commands) {
         t.appendCommand(c.name, &c);
