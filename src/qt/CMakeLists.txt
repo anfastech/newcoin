@@ -305,3 +305,11 @@ else()
     -P ${PROJECT_SOURCE_DIR}/share/qt/translate.cmake
   )
 endif()
+
+# Newcoin: ship executables under Newcoin names; CMake target names stay upstream.
+foreach(target IN ITEMS bitcoin-qt bitcoin-gui)
+  if(TARGET ${target})
+    string(REPLACE "bitcoin" "newcoin" output_name ${target})
+    set_target_properties(${target} PROPERTIES OUTPUT_NAME ${output_name})
+  endif()
+endforeach()

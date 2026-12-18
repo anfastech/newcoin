@@ -7,6 +7,7 @@
 #define BITCOIN_CONSENSUS_PARAMS_H
 
 #include <script/verify_flags.h>
+#include <consensus/amount.h>
 #include <uint256.h>
 
 #include <array>
@@ -88,6 +89,8 @@ struct BIP9Deployment {
 struct Params {
     uint256 hashGenesisBlock;
     int nSubsidyHalvingInterval;
+    /** Block subsidy at height 0; halved every nSubsidyHalvingInterval blocks */
+    CAmount nInitialSubsidy{50 * COIN};
     /**
      * Hashes of blocks that
      * - are known to be consensus valid, and
