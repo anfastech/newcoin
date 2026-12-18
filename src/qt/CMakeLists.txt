@@ -211,6 +211,8 @@ if(ENABLE_WALLET)
       transactionview.h
       walletcontroller.cpp
       walletcontroller.h
+      miningdialog.cpp
+      miningdialog.h
       walletframe.cpp
       walletframe.h
       walletmodel.cpp

@@ -36,6 +36,7 @@ class SendCoinsRecipient;
 class UnitDisplayStatusBarControl;
 class WalletController;
 class WalletFrame;
+class MiningDialog;
 class WalletModel;
 class HelpMessageDialog;
 class ModalOverlay;
@@ -152,6 +153,8 @@ private:
     QAction* changePassphraseAction = nullptr;
     QAction* aboutQtAction = nullptr;
     QAction* openRPCConsoleAction = nullptr;
+    QAction* m_mining_action = nullptr;
+    MiningDialog* m_mining_dialog = nullptr;
     QAction* openAction = nullptr;
     QAction* showHelpMessageAction = nullptr;
     QAction* m_create_wallet_action{nullptr};
@@ -288,6 +291,8 @@ public Q_SLOTS:
     void gotoReceiveCoinsPage();
     /** Switch to send coins page */
     void gotoSendCoinsPage(QString addr = "");
+    /** Show the built-in miner window */
+    void showMiningDialog();
 
     /** Show Sign/Verify Message dialog and switch to sign message tab */
     void gotoSignMessageTab(QString addr = "");
