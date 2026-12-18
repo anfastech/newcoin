@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Newcoin P2P Virtual Currency</title>
+<link rel="stylesheet" href="style.css">
+<link rel="icon" href="newcoin.png">
+</head>
+<body>
+<div id="page">
+  <header>
+    <img src="newcoin.png" alt="" width="64" height="64">
+    <h1>Newcoin</h1>
+    <p class="tag">P2P Virtual Currency</p>
+  </header>
+
+  <nav>
+    <a href="#home">Home</a>
+    <a href="#download">Download</a>
+    <a href="#start">Getting Started</a>
+    <a href="#how">How It Works</a>
+    <a href="https://github.com/anfastech/bitcoin2#what-we-changed-from-bitcoin-and-where">What We Changed</a>
+    <a href="https://github.com/anfastech/bitcoin2">Source</a>
+  </nav>
+
+  <main>
+    <section id="home">
+      <p>Newcoin is a peer-to-peer network based digital currency. Peer-to-peer
+      (P2P) means that there is no central authority to issue new money or keep
+      track of transactions. Instead, these tasks are managed collectively by
+      the nodes of the network.</p>
+      <ul>
+        <li>Only about <b>11,000 NWC</b> will ever exist.</li>
+        <li>Every coin is mined. Nobody received coins at launch.</li>
+        <li>Mine with your own CPU from inside the wallet.</li>
+        <li>Open source research project: every change from Bitcoin is documented.</li>
+      </ul>
+    </section>
+
+    <section id="download" class="box">
+      <h2>Download Newcoin version 1.0.0</h2>
+      <p><a class="button" href="https://github.com/anfastech/bitcoin2/releases/latest">Windows (64-bit) zip</a></p>
+      <p class="small">Unzip and run <code>newcoin-qt.exe</code>. No installation needed.
+      Source code is on <a href="https://github.com/anfastech/bitcoin2">GitHub</a>.</p>
+    </section>
+
+    <section id="start">
+      <h2>Getting Started</h2>
+      <ol>
+        <li>Download and start Newcoin.</li>
+        <li>Create a wallet: File &rarr; Create wallet.</li>
+        <li>Connect to the network: add <code>addnode=&lt;ip&gt;:9733</code> to
+        <code>newcoin.conf</code>.</li>
+        <li>Open Window &rarr; Mining and press <b>Start mining</b>.</li>
+        <li>Send coins with the Send tab. Share your Receive address to get paid.</li>
+      </ol>
+    </section>
+
+    <section id="how">
+      <h2>How It Works</h2>
+      <p>Every transaction is broadcast to all nodes. Miners collect transactions
+      into a block and search for a hash below a target. The first one to find it
+      shares the block, and every node checks it. The longest valid chain of
+      blocks is the record everyone agrees on.</p>
+      <p>A new block is found about every 10 minutes. Its finder receives
+      0.05 NWC plus transaction fees. The reward halves every 110,000 blocks, so
+      the total supply stops near 11,000 NWC.</p>
+      <p class="quote">Genesis block message:<br>
+      &ldquo;IF YOU CAN DREAM IT, YOU CAN DO IT&rdquo;</p>
+    </section>
+  </main>
+
+  <footer>
+    Newcoin is free software released under the MIT license. Research project, not an investment.
+  </footer>
+</div>
+</body>
+</html>

@@ -1,79 +1,97 @@
-Bitcoin Core integration/staging tree
-=====================================
+# Newcoin (NWC)
 
-https://bitcoincore.org
+Newcoin is a small research copy of Bitcoin. It runs the real Bitcoin Core
+v32.1 code with a handful of deliberate changes, so you can see which parts of
+Bitcoin define *the coin* and which parts are just the machine that runs it.
 
-For an immediately usable, binary version of the Bitcoin Core software, see
-https://bitcoincore.org/en/download/.
+- Total supply: about **11,000 NWC**, all mined (no premine)
+- Block reward: 0.05 NWC, halving every 110,000 blocks (about 2 years)
+- Block time: 10 minutes, SHA-256 proof of work, same rules as Bitcoin
+- Built-in CPU miner: **Window → Mining** in the wallet, or `newcoin-cli setgenerate true 1 <address>`
+- Genesis message: `18/Dec/2026 IF YOU CAN DREAM IT, YOU CAN DO IT`
 
-What is Bitcoin Core?
----------------------
+> Research and learning project. Not an investment. A new SHA-256 chain with
+> little hash power can be taken over by anyone renting Bitcoin ASIC miners.
 
-Bitcoin Core connects to the Bitcoin peer-to-peer network to download and fully
-validate blocks and transactions. It also includes a wallet and graphical user
-interface, which can be optionally built.
+## What we changed from Bitcoin (and where)
 
-Further information about Bitcoin Core is available in the [doc folder](/doc).
+Everything not listed here is unchanged Bitcoin Core v32.1.
 
-License
--------
+| # | Change | Bitcoin | Newcoin | Where in the code |
+|---|---|---|---|---|
+| 1 | Starting block reward | 50 BTC | 0.05 NWC | `src/kernel/chainparams.cpp` (`CMainParams`: `nInitialSubsidy`), new field in `src/consensus/params.h` |
+| 2 | Halving interval | 210,000 blocks (~4 yr) | 110,000 blocks (~2 yr) | `src/kernel/chainparams.cpp` (`nSubsidyHalvingInterval`) |
+| 3 | Reward formula | hard-coded `50 * COIN` | reads `nInitialSubsidy` | `src/validation.cpp` (`GetBlockSubsidy`) |
+| 4 | Total supply | 20,999,999.9769 BTC | 10,999.9912 NWC | follows from 1–3; proven in `src/test/validation_tests.cpp` (`newcoin_supply_cap_test`) |
+| 5 | Genesis block | "The Times 03/Jan/2009 Chancellor on brink of second bailout for banks" | "18/Dec/2026 IF YOU CAN DREAM IT, YOU CAN DO IT" | `src/kernel/chainparams.cpp` (`CreateNewcoinGenesisBlock`); mined with `contrib/devtools/mine_genesis.py`, values in `docs/genesis.txt` |
+| 6 | Starting difficulty (`powLimit`) | `00000000ffff…` | `00000fffff…` (about 4096× easier) | `src/kernel/chainparams.cpp` — lets a normal CPU mine the first blocks |
+| 7 | Network magic bytes | `f9 be b4 d9` | `f3 c4 b9 d1` | `src/kernel/chainparams.cpp` (`pchMessageStart`) — nodes of the two coins ignore each other |
+| 8 | Ports | P2P 8333, RPC 8332 | P2P 9733, RPC 9732 | `src/kernel/chainparams.cpp`, `src/chainparamsbase.cpp` |
+| 9 | Addresses | `1…`, `3…`, `bc1…` | `N…`, `Q…`, `nwc1…` | `src/kernel/chainparams.cpp` (`base58Prefixes`, `bech32_hrp`) |
+| 10 | Soft forks (BIP34/65/66, CSV, SegWit, Taproot) | activated over years | active from block 1 | `src/kernel/chainparams.cpp` |
+| 11 | Seeds, checkpoints, assume-valid, assumeutxo | real Bitcoin history | empty (new chain) | `src/kernel/chainparams.cpp` |
+| 12 | Built-in miner | removed from Bitcoin in 2016 (v0.13) | back: `setgenerate` / `getgenerate` RPC + GUI window | `src/node/internal_miner.{h,cpp}`, `src/rpc/mining.cpp`, `src/qt/miningdialog.{h,cpp}` |
+| 13 | Names | `bitcoind`, `bitcoin-qt`, `bitcoin.conf`, `Bitcoin` data folder | `newcoind`, `newcoin-qt`, `newcoin.conf`, `Newcoin` data folder | `CMakeLists.txt`, `src/CMakeLists.txt`, `src/common/args.cpp`, GUI strings via `contrib/devtools/rebrand.py` |
 
-Bitcoin Core is released under the terms of the MIT license. See [COPYING](COPYING) for more
-information or see https://opensource.org/license/MIT.
+Total consensus change: about 20 lines. Everything else is identity (so the two
+networks never mix) or user features (the miner).
 
-Development Process
--------------------
+## What we learned
 
-The `master` branch is regularly built (see `doc/build-*.md` for instructions) and tested, but it is not guaranteed to be
-completely stable. [Tags](https://github.com/bitcoin/bitcoin/tags) are created
-regularly from release branches to indicate new official, stable release versions of Bitcoin Core.
+1. **The coin is a few constants.** Bitcoin's monetary policy is
+   `GetBlockSubsidy()` in `src/validation.cpp`: a starting reward shifted right
+   once per halving. "21 million" is not written anywhere. It is the sum of
+   that series. Change two numbers and you get 11,000.
+2. **The genesis block is hard-coded, not mined at startup.** Every node builds
+   block 0 from the same message, time and nonce, then `assert`s its hash. If one
+   byte differs, the node refuses to start. Satoshi's newspaper headline proves
+   the chain did not exist before 3 Jan 2009. Our message plays the same role.
+3. **Mining is only a hash search.** Find a nonce so that
+   `SHA256(SHA256(header)) ≤ target`. `mine_genesis.py` does it in about 40
+   lines of Python and reproduces Satoshi's genesis hash exactly.
+4. **Network identity is four bytes.** The magic bytes at the start of every
+   message decide which network a node belongs to. Changing them plus the port
+   makes a separate coin that shares no peers with Bitcoin.
+5. **Addresses are just a version byte plus a checksum.** Changing one prefix
+   byte turns `1…` into `N…`. The keys and cryptography stay the same.
+6. **Difficulty starts at a constant and adjusts every 2016 blocks.** A new
+   chain must start easy (`powLimit`) or nobody could find block 1. Bitcoin can
+   only adjust 4× per 2016 blocks, so a young chain with unstable hash power can
+   stall. This is why many altcoins changed the retarget algorithm.
+7. **Security comes from hash power, not code.** Identical code with a tiny
+   amount of mining is easy to attack. Bitcoin's real defence is the energy
+   spent on it.
+8. **Satoshi's CPU miner was removed for a reason.** Once GPUs and ASICs took
+   over, CPU mining on Bitcoin became pointless. On a new chain with low
+   difficulty it works again, which is why it is back here.
+9. **Old Bitcoin cannot join today's network.** The 2010 v0.3.2 client used IRC
+   to find peers, and a 2013 database limit stops it at block ~225,000. The
+   protocol has changed in small steps for 17 years.
 
-The https://github.com/bitcoin-core/gui repository is used exclusively for the
-development of the GUI. Its master branch is identical in all monotree
-repositories. Release branches and tags do not exist, so please do not fork
-that repository unless it is for development reasons.
+## Download
 
-The contribution workflow is described in [CONTRIBUTING.md](CONTRIBUTING.md)
-and useful hints for developers can be found in [doc/developer-notes.md](doc/developer-notes.md).
+Windows builds: see [Releases](https://github.com/anfastech/bitcoin2/releases).
 
-Testing
--------
+## Run
 
-Testing and code review is the bottleneck for development; we get more pull
-requests than we can review and test on short notice. Please be patient and help out by testing
-other people's pull requests, and remember this is a security-critical project where any mistake might cost people
-lots of money.
+1. Unzip and start `newcoin-qt.exe`.
+2. Create a wallet: File → Create wallet.
+3. Connect to a node: add `addnode=<ip>:9733` to `%LOCALAPPDATA%\Newcoin\newcoin.conf`.
+4. Window → Mining → Start mining.
 
-### Automated Testing
+## Build from source (Windows)
 
-Developers are strongly encouraged to write [unit tests](src/test/README.md) for new code, and to
-submit new unit tests for old code. Unit tests can be compiled and run
-(assuming they weren't disabled during the generation of the build system) with: `ctest`. Further details on running
-and extending unit tests can be found in [/src/test/README.md](/src/test/README.md).
+Visual Studio 2026 (C++ workload), CMake ≥ 4.2 and vcpkg (`VCPKG_ROOT` set):
 
-There are also [regression and integration tests](/test), written
-in Python.
-These tests can be run (if the [test dependencies](/test) are installed) with: `build/test/functional/test_runner.py`
-(assuming `build` is your build directory).
+```powershell
+cmake -B build --preset vs2026-static
+cmake --build build --config Release
+build\bin\Release\test_bitcoin.exe --run_test=newcoin_params_tests,validation_tests
+python build\test\functional\test_runner.py feature_internal_miner.py
+```
 
-The CI (Continuous Integration) systems make sure that every pull request is tested on Windows, Linux, and macOS.
-The CI must pass on all commits before merge to avoid unrelated CI failures on new pull requests.
+Design notes: `docs/specs/2026-12-18-newcoin-design.md`, `docs/plans/2026-12-18-newcoin.md`.
 
-### Manual Quality Assurance (QA) Testing
+## License
 
-Changes should be tested by somebody other than the developer who wrote the
-code. This is especially important for large or high-risk changes. It is useful
-to add a test plan to the pull request description if testing the changes is
-not straightforward.
-
-Translations
-------------
-
-Changes to translations as well as new translations can be submitted to
-[Bitcoin Core's Transifex page](https://explore.transifex.com/bitcoin/bitcoin/).
-
-Translations are periodically pulled from Transifex and merged into the git repository. See the
-[translation process](doc/translation_process.md) for details on how this works.
-
-**Important**: We do not accept translation changes as GitHub pull requests because the next
-pull from Transifex would automatically overwrite them again.
+MIT — see [COPYING](COPYING).
