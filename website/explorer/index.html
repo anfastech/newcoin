@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Newcoin Block Explorer</title>
+<link rel="stylesheet" href="../style.css">
+<link rel="stylesheet" href="explorer.css">
+<link rel="icon" href="../newcoin.png">
+</head>
+<body>
+<div id="page">
+  <header>
+    <img src="../newcoin.png" alt="" width="64" height="64">
+    <h1>Newcoin</h1>
+    <p class="tag">Block Explorer</p>
+  </header>
+  <nav>
+    <a href="../index.html">Home</a>
+    <a href="../index.html#download">Download</a>
+    <a href="./">Explorer</a>
+    <a href="https://github.com/anfastech/bitcoin2">Source</a>
+  </nav>
+  <main>
+    <p id="status" class="small">Loading…</p>
+    <div id="scene"><p id="hover" class="small"></p></div>
+    <p id="hint" class="small">Each cube is one block. Newest on the right. Drag to look back. Click a block for details.</p>
+    <h2>Latest blocks</h2>
+    <div class="tablewrap">
+      <table id="list">
+        <thead><tr><th>Height</th><th>Hash</th><th>Time</th><th>Tx</th><th>Miner</th></tr></thead>
+        <tbody></tbody>
+      </table>
+    </div>
+  </main>
+  <aside id="panel" hidden>
+    <button id="close" type="button" aria-label="Close">&times;</button>
+    <div id="detail"></div>
+  </aside>
+  <footer>Data comes from a Newcoin node. This page only reads the chain.</footer>
+</div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="explorer.js"></script>
+</body>
+</html>

@@ -32,6 +32,7 @@ Everything not listed here is unchanged Bitcoin Core v32.1.
 | 11 | Seeds, checkpoints, assume-valid, assumeutxo | real Bitcoin history | empty (new chain) | `src/kernel/chainparams.cpp` |
 | 12 | Built-in miner | removed from Bitcoin in 2016 (v0.13) | back: `setgenerate` / `getgenerate` RPC + GUI window | `src/node/internal_miner.{h,cpp}`, `src/rpc/mining.cpp`, `src/qt/miningdialog.{h,cpp}` |
 | 13 | Names | `bitcoind`, `bitcoin-qt`, `bitcoin.conf`, `Bitcoin` data folder | `newcoind`, `newcoin-qt`, `newcoin.conf`, `Newcoin` data folder | `CMakeLists.txt`, `src/CMakeLists.txt`, `src/common/args.cpp`, GUI strings via `contrib/devtools/rebrand.py` |
+| 14 | Block explorer | none in Bitcoin Core | 3D explorer page, live from your node or static on the site (updated by `-blocknotify`) | `website/explorer/`, `contrib/explorer/relay.py` |
 
 Total consensus change: about 20 lines. Everything else is identity (so the two
 networks never mix) or user features (the miner).
@@ -78,6 +79,9 @@ Windows builds: see [Releases](https://github.com/anfastech/bitcoin2/releases).
 2. Create a wallet: File → Create wallet.
 3. Connect to a node: add `addnode=<ip>:9733` to `%LOCALAPPDATA%\Newcoin\newcoin.conf`.
 4. Window → Mining → Start mining.
+5. Watch the chain in 3D: `python contrib/explorer/relay.py`, then open http://127.0.0.1:9780/explorer/.
+   To publish on the site after every block, start the node with
+   `-blocknotify="python contrib/explorer/relay.py --export website/explorer/data --push"`.
 
 ## Build from source (Windows)
 
