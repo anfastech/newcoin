@@ -11,6 +11,7 @@
 #include <script/script.h>
 #include <test/util/setup_common.h>
 #include <util/chaintype.h>
+#include <util/fs_helpers.h>
 
 #include <boost/test/unit_test.hpp>
 
@@ -34,7 +35,7 @@ BOOST_AUTO_TEST_CASE(mainnet_identity)
     BOOST_CHECK(params->DNSSeeds().empty());
     BOOST_CHECK(params->FixedSeeds().empty());
     const auto& consensus{params->GetConsensus()};
-    BOOST_CHECK_EQUAL(consensus.powLimit, uint256{"00000fffffffffffffffffffffffffffffffffffffffffffffffffffffffffff"});
+    BOOST_CHECK_EQUAL(consensus.powLimit.GetHex(), "00000fffffffffffffffffffffffffffffffffffffffffffffffffffffffffff");
     BOOST_CHECK_EQUAL(params->GenesisBlock().nBits, 0x1e0fffffU);
     BOOST_CHECK_EQUAL(consensus.BIP34Height, 1);
     BOOST_CHECK_EQUAL(consensus.CSVHeight, 1);

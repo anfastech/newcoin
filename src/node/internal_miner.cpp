@@ -11,6 +11,7 @@
 #include <pow.h>
 #include <primitives/block.h>
 #include <tinyformat.h>
+#include <util/signalinterrupt.h>
 #include <util/thread.h>
 #include <validation.h>
 
