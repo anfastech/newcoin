@@ -118,7 +118,7 @@ class RelayTests(unittest.TestCase):
 
     def test_block_rejects_bad_hash_without_rpc(self):
         rpc = FakeRpc(5)
-        for bad in ["zz" * 32, "abc", H(1).upper(), "../" + "a" * 61, H(1) + "0"]:
+        for bad in ["zz" * 32, "abc", H(0xab).upper(), "../" + "a" * 61, H(1) + "0"]:
             with self.assertRaises(ValueError):
                 relay.block(rpc, bad)
         self.assertEqual(rpc.calls, [])
