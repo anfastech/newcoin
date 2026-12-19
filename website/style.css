@@ -1,5 +1,7 @@
+/* Always light, like the 2010 bitcoin.org page. */
 :root {
-  --bg: #e8e8e8;
+  color-scheme: light;
+  --bg: #ffffff;
   --page: #ffffff;
   --text: #222222;
   --muted: #666666;
@@ -7,18 +9,6 @@
   --accent: #168052;
   --box: #f4f8f4;
   --border: #c8c8c8;
-}
-@media (prefers-color-scheme: dark) {
-  :root {
-    --bg: #111111;
-    --page: #1c1c1c;
-    --text: #e6e6e6;
-    --muted: #a0a0a0;
-    --link: #7fb2e8;
-    --accent: #3fbf84;
-    --box: #1f2a24;
-    --border: #3a3a3a;
-  }
 }
 * { box-sizing: border-box; }
 body {
@@ -32,7 +22,6 @@ body {
   margin: 24px auto;
   padding: 0 16px 24px;
   background: var(--page);
-  border: 1px solid var(--border);
 }
 header { display: flex; align-items: center; gap: 14px; padding: 18px 0 8px; }
 header h1 { margin: 0; font: bold 34px Georgia, serif; color: var(--accent); }
