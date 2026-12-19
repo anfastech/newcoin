@@ -47,7 +47,7 @@ inline constexpr int TOOLTIP_WRAP_THRESHOLD = 80;
 #define SPINNER_FRAMES 36
 
 #define QAPP_ORG_NAME "Newcoin"
-#define QAPP_ORG_DOMAIN "github.com/anfastech/bitcoin2"
+#define QAPP_ORG_DOMAIN "github.com/anfastech/newcoin"
 #define QAPP_APP_NAME_DEFAULT "Newcoin-Qt"
 #define QAPP_APP_NAME_TESTNET "Newcoin-Qt-testnet"
 #define QAPP_APP_NAME_TESTNET4 "Newcoin-Qt-testnet4"

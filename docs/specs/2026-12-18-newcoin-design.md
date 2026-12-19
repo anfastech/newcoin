@@ -163,5 +163,5 @@ Manual acceptance:
 
 ## 11. Open questions
 
-- ~~GitHub repo~~ decided: `anfastech/bitcoin2`.
+- ~~GitHub repo~~ decided: `anfastech/newcoin`.
 - Public IP/VPS for the first always-on node (needed for others to connect).

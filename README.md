@@ -71,7 +71,7 @@ networks never mix) or user features (the miner).
 
 ## Download
 
-Windows builds: see [Releases](https://github.com/anfastech/bitcoin2/releases).
+Windows builds: see [Releases](https://github.com/anfastech/newcoin/releases).
 
 ## Run
 
